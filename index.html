@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Legal Metrology Portal</title>
+  
+  <script>
+    if (sessionStorage.getItem('isAuthenticated') === 'true') window.location.replace('dashboard.html');
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .bg-packaged-goods {
+      background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.75)), url('https://www.proind.in/wp-content/uploads/2021/11/legal-M.jpg');
+      background-size: cover; background-position: center; background-attachment: fixed;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.8); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-packaged-goods min-h-screen flex flex-col justify-between items-center text-slate-800 antialiased">
+
+  <header class="w-full bg-slate-900/90 text-slate-300 text-xs px-6 py-2.5 flex justify-between items-center backdrop-blur-md border-b border-slate-700">
+    <div class="flex items-center space-x-2">
+      <span class="w-3 h-3 bg-red-500 rounded-full inline-block"></span>
+      <span class="w-3 h-3 bg-yellow-500 rounded-full inline-block"></span>
+      <span class="w-3 h-3 bg-green-500 rounded-full inline-block"></span>
+    </div>
+    <div class="text-slate-400 font-medium">Government of India | Ministry of Consumer Affairs</div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4 w-full">
+    <div class="glass-card w-full max-w-md rounded-2xl p-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-blue-600"></div>
+
+      <div class="flex items-center justify-center space-x-4 mb-6 pt-2">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem of India" class="h-14 w-auto object-contain" />
+        <div class="h-10 w-px bg-slate-300"></div>
+        <div class="text-left">
+          <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase leading-tight">Legal Metrology</h2>
+          <p class="text-[10px] font-semibold text-slate-500 uppercase">(Packaged Commodities)</p>
+        </div>
+      </div>
+
+      <h1 class="text-center text-lg font-bold text-slate-800 tracking-tight mb-6">PORTAL LOGIN</h1>
+
+      <form id="loginForm" class="space-y-4">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </div>
+          <input type="text" id="userId" required placeholder="Officer ID / Email" class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm font-medium" />
+        </div>
+
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <input type="password" id="password" required placeholder="Password" class="w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm font-medium" />
+          <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+            <i data-lucide="eye" id="toggleIcon" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="flex justify-end pb-2">
+          <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
+          <span>SECURE LOGIN</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="w-full text-center py-4 text-xs text-slate-300 bg-slate-900/90 border-t border-slate-800">
+    &copy; National Informatics Centre | Smart India Hackathon Prototype.
+  </footer>
+
+  <script>
+    lucide.createIcons();
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('toggleIcon');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      icon.setAttribute('data-lucide', input.type === 'password' ? 'eye' : 'eye-off');
+      lucide.createIcons();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      const btn = event.target.querySelector('button[type="submit"]');
+      const enteredId = document.getElementById('userId').value;
+
+      btn.disabled = true;
+      btn.classList.add('opacity-80', 'cursor-not-allowed');
+      btn.innerHTML = '<span class="animate-pulse flex items-center space-x-2"><i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>AUTHENTICATING...</span></span>';
+      lucide.createIcons();
+
+      setTimeout(() => {
+          // --- DB SIMULATION ---
+          // In the future, this is where you wait for your backend to verify credentials and return the user JSON.
+          const simulatedDbResponse = {
+            name: "Inspector Officer",
+            id: enteredId.toUpperCase(),
+            initials: enteredId.substring(0, 2).toUpperCase()
+          };
+
+          // Store the session state and the dynamic user data
+          sessionStorage.setItem('isAuthenticated', 'true');
+          sessionStorage.setItem('userData', JSON.stringify(simulatedDbResponse));
+          
+          window.location.replace('dashboard.html');
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compliance Reports | Legal Metrology Portal</title>
+  
+  <script>
+    if (sessionStorage.getItem('isAuthenticated') !== 'true') window.location.replace('index.html');
+    function logout() { sessionStorage.clear(); window.location.replace('index.html'); }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex text-slate-800 flex-col md:flex-row antialiased">
+
+  <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col z-20 shrink-0 min-h-screen border-r border-slate-800">
+    <div class="h-20 flex items-center px-6 border-b border-slate-800 space-x-4">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" class="h-10 w-auto filter brightness-0 invert opacity-90" />
+      <div class="flex flex-col">
+        <span class="text-xs font-bold tracking-wider text-white uppercase leading-tight">Legal Metrology</span>
+        <span class="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mt-0.5">(Packaged Commodities)</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 py-8 px-4 space-y-2 overflow-y-auto">
+      <p class="px-3 text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-3">Workspace</p>
+      <a href="dashboard.html" class="flex items-center space-x-3 px-3 py-3 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-200 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="font-medium text-sm">Overview</span>
+      </a>
+      <a href="scan-label.html" class="flex items-center space-x-3 px-3 py-3 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-200 transition-colors">
+        <i data-lucide="scan-line" class="w-5 h-5"></i><span class="font-medium text-sm">Scan New Label</span>
+      </a>
+      <a href="reports.html" class="flex items-center space-x-3 px-3 py-3 bg-blue-600/10 text-blue-400 rounded-xl border-l-2 border-blue-600">
+        <i data-lucide="file-check-2" class="w-5 h-5"></i><span class="font-medium text-sm">Compliance Reports</span>
+      </a>
+    </nav>
+
+    <div class="p-5 border-t border-slate-800 bg-slate-950/50">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div id="profile-avatar" class="w-9 h-9 rounded-full bg-slate-800 animate-pulse flex items-center justify-center text-xs font-bold text-slate-400"></div>
+          <div class="flex-1 space-y-2" id="profile-text">
+            <div class="h-3 w-20 bg-slate-800 rounded animate-pulse"></div>
+            <div class="h-2 w-12 bg-slate-800/50 rounded animate-pulse"></div>
+          </div>
+        </div>
+        <button onclick="logout()" class="text-slate-500 hover:text-red-400 transition-colors" title="Logout">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
+    <header class="h-20 bg-white sticky top-0 z-10 flex items-center justify-between px-8 border-b border-slate-200">
+      <div class="flex items-center text-slate-800 space-x-4">
+        <h1 class="text-xl font-bold tracking-tight">Compliance Audit Reports</h1>
+      </div>
+      <button class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg flex items-center space-x-2 shadow-sm transition-colors">
+        <i data-lucide="file-text" class="w-4 h-4"></i><span>Generate Notice PDF</span>
+      </button>
+    </header>
+
+    <div class="p-8 flex-1 max-w-7xl mx-auto w-full flex flex-col space-y-6">
+      
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          
+          <div class="relative w-full sm:w-64">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></div>
+            <input type="text" placeholder="Search Report ID or Product..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+          </div>
+          
+          <div class="relative filter-dropdown">
+            <button onclick="toggleDropdown('dateDropdown')" id="dateFilterBtn" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-blue-300 text-sm font-medium rounded-lg flex items-center space-x-2 transition-all shadow-sm">
+              <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+              <span id="dateFilterText">Last 30 Days</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 ml-1 text-slate-400"></i>
+            </button>
+            <div id="dateDropdown" class="hidden absolute left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-30 py-1 overflow-hidden transform origin-top transition-all">
+              <button onclick="selectFilter('date', 'Today')" class="w-full text-left block px-4 py-2.5 text-sm hover:bg-blue-50 text-slate-700 transition-colors">Today</button>
+              <button onclick="selectFilter('date', 'Last 7 Days')" class="w-full text-left block px-4 py-2.5 text-sm hover:bg-blue-50 text-slate-700 transition-colors">Last 7 Days</button>
+              <button onclick="selectFilter('date', 'Last 30 Days')" class="w-full text-left block px-4 py-2.5 text-sm font-medium bg-blue-50 text-blue-700 transition-colors">Last 30 Days</button>
+              <button onclick="selectFilter('date', 'Last 3 Months')" class="w-full text-left block px-4 py-2.5 text-sm hover:bg-blue-50 text-slate-700 transition-colors">Last 3 Months</button>
+              <button onclick="selectFilter('date', 'Last Year')" class="w-full text-left block px-4 py-2.5 text-sm hover:bg-blue-50 text-slate-700 transition-colors">Last Year</button>
+            </div>
+          </div>
+          
+          <div class="relative filter-dropdown">
+            <button onclick="toggleDropdown('statusDropdown')" id="statusFilterBtn" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-blue-300 text-sm font-medium rounded-lg flex items-center space-x-2 transition-all shadow-sm">
+              <i data-lucide="filter" class="w-4 h-4 text-blue-600"></i>
+              <span id="statusFilterText">All Statuses</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 ml-1 text-slate-400"></i>
+            </button>
+            <div id="statusDropdown" class="hidden absolute left-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-lg z-30 py-1 overflow-hidden transform origin-top transition-all">
+              <button onclick="selectFilter('status', 'All Statuses')" class="w-full text-left block px-4 py-2.5 text-sm font-medium bg-blue-50 text-blue-700 transition-colors">All Statuses</button>
+              <button onclick="selectFilter('status', 'Compliant (Pass)')" class="w-full text-left px-4 py-2.5 text-sm text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center justify-between">
+                <span>Compliant (Pass)</span><span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </button>
+              <button onclick="selectFilter('status', 'Violation (Fail)')" class="w-full text-left px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors flex items-center justify-between">
+                <span>Violation (Fail)</span><span class="w-2 h-2 rounded-full bg-red-500"></span>
+              </button>
+              <button onclick="selectFilter('status', 'Pending Review')" class="w-full text-left px-4 py-2.5 text-sm text-amber-700 hover:bg-amber-50 transition-colors flex items-center justify-between">
+                <span>Pending Review</span><span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="text-sm text-slate-500 font-medium whitespace-nowrap bg-slate-50 px-4 py-2 rounded-lg border border-slate-100">
+          Total Records: <span class="text-slate-800 font-bold ml-1">0</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden relative">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="px-6 py-4 font-semibold w-12"><input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"></th>
+                <th class="px-6 py-4 font-semibold">Report ID</th>
+                <th class="px-6 py-4 font-semibold">Scan Timestamp</th>
+                <th class="px-6 py-4 font-semibold">Product Name</th>
+                <th class="px-6 py-4 font-semibold">Status</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+        
+        <div class="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white min-h-[400px]">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-5 border border-slate-100 shadow-inner"><i data-lucide="database-zap" class="w-8 h-8 text-slate-400"></i></div>
+          <h3 class="text-lg font-bold text-slate-800 mb-2">No Reports Found</h3>
+          <p class="text-sm text-slate-500 max-w-md mb-8">Connect your database to populate the Legal Metrology logs.</p>
+          
+          <div class="bg-slate-900 rounded-xl p-4 text-left w-full max-w-lg shadow-inner">
+            <div class="flex items-center space-x-2 mb-3 border-b border-slate-700 pb-3">
+              <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div><div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+              <span class="text-[10px] text-slate-400 font-mono ml-2">GET /api/v1/reports/history</span>
+            </div>
+            <pre class="text-xs font-mono text-blue-400 leading-relaxed"><code>{
+  "status": 200,
+  "connection": "listening",
+  "data_source": "postgresql://lm_db",
+  "payload": {
+    "records_found": 0,
+    "message": "Awaiting pipeline execution."
+  }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div class="h-4 w-32 bg-slate-200 rounded animate-pulse"></div>
+          <div class="flex space-x-2">
+            <div class="h-8 w-8 bg-slate-200 rounded-md animate-pulse"></div>
+            <div class="h-8 w-8 bg-slate-200 rounded-md animate-pulse"></div>
+            <div class="h-8 w-8 bg-slate-200 rounded-md animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+    
+    // DYNAMIC USER PROFILE
+    document.addEventListener("DOMContentLoaded", function() {
+      const userData = JSON.parse(sessionStorage.getItem('userData'));
+      if (userData) {
+        setTimeout(() => {
+          const avatar = document.getElementById('profile-avatar');
+          avatar.classList.remove('animate-pulse', 'bg-slate-800', 'text-slate-400');
+          avatar.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+          avatar.innerText = userData.initials;
+          document.getElementById('profile-text').innerHTML = `
+            <p class="text-xs font-medium text-slate-200 truncate">${userData.name}</p>
+            <p class="text-[10px] text-blue-400 truncate">ID: ${userData.id}</p>
+          `;
+          document.getElementById('profile-text').classList.remove('space-y-2');
+        }, 800);
+      }
+    });
+
+    // INTERACTIVE FILTER DROPDOWNS
+    function toggleDropdown(dropdownId) {
+      if (dropdownId === 'dateDropdown') {
+        document.getElementById('statusDropdown').classList.add('hidden');
+      } else {
+        document.getElementById('dateDropdown').classList.add('hidden');
+      }
+      document.getElementById(dropdownId).classList.toggle('hidden');
+    }
+
+    function selectFilter(type, value) {
+      if (type === 'date') {
+        document.getElementById('dateFilterText').innerText = value;
+        document.getElementById('dateDropdown').classList.add('hidden');
+        
+        // Highlight active date selection
+        const buttons = document.querySelectorAll('#dateDropdown button');
+        buttons.forEach(btn => {
+          btn.className = "w-full text-left block px-4 py-2.5 text-sm hover:bg-blue-50 text-slate-700 transition-colors";
+          if (btn.innerText.trim() === value) {
+            btn.className = "w-full text-left block px-4 py-2.5 text-sm font-medium bg-blue-50 text-blue-700 transition-colors";
+          }
+        });
+      } else if (type === 'status') {
+        // Only show the text part on the button, not the little color dot
+        document.getElementById('statusFilterText').innerText = value.split(' (')[0];
+        document.getElementById('statusDropdown').classList.add('hidden');
+      }
+    }
+
+    // Close dropdowns when clicking outside
+    window.addEventListener('click', function(e) {
+      if (!e.target.closest('.filter-dropdown')) {
+        document.getElementById('dateDropdown').classList.add('hidden');
+        document.getElementById('statusDropdown').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

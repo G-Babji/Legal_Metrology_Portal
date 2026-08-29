@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Legal Metrology Portal</title>
+  
+  <script>
+    if (sessionStorage.getItem('isAuthenticated') !== 'true') window.location.replace('index.html');
+    function logout() { sessionStorage.clear(); window.location.replace('index.html'); }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex text-slate-800 flex-col md:flex-row antialiased">
+
+  <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col z-20 shrink-0 min-h-screen border-r border-slate-800">
+    <div class="h-20 flex items-center px-6 border-b border-slate-800 space-x-4">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" class="h-10 w-auto filter brightness-0 invert opacity-90" />
+      <div class="flex flex-col">
+        <span class="text-xs font-bold tracking-wider text-white uppercase leading-tight">Legal Metrology</span>
+        <span class="text-[10px] font-semibold text-blue-400 uppercase tracking-wide mt-0.5">(Packaged Commodities)</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 py-8 px-4 space-y-2 overflow-y-auto">
+      <p class="px-3 text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-3">Workspace</p>
+      
+      <a href="dashboard.html" class="flex items-center space-x-3 px-3 py-3 bg-blue-600/10 text-blue-400 rounded-xl border-l-2 border-blue-600">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="font-medium text-sm">Overview</span>
+      </a>
+      <a href="scan-label.html" class="flex items-center space-x-3 px-3 py-3 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-200 transition-colors">
+        <i data-lucide="scan-line" class="w-5 h-5"></i><span class="font-medium text-sm">Scan New Label</span>
+      </a>
+      <a href="reports.html" class="flex items-center space-x-3 px-3 py-3 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-200 transition-colors">
+        <i data-lucide="file-check-2" class="w-5 h-5"></i><span class="font-medium text-sm">Compliance Reports</span>
+      </a>
+    </nav>
+
+    <div class="p-5 border-t border-slate-800 bg-slate-950/50">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          
+          <div id="profile-avatar" class="w-9 h-9 rounded-full bg-slate-800 animate-pulse flex items-center justify-center text-xs font-bold text-slate-400"></div>
+          
+          <div class="flex-1 space-y-2" id="profile-text">
+            <div class="h-3 w-20 bg-slate-800 rounded animate-pulse"></div>
+            <div class="h-2 w-12 bg-slate-800/50 rounded animate-pulse"></div>
+          </div>
+
+        </div>
+        <button onclick="logout()" class="text-slate-500 hover:text-red-400 transition-colors" title="Logout">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
+    <header class="h-20 bg-white sticky top-0 z-10 flex items-center justify-between px-8 border-b border-slate-200">
+      <div class="flex items-center text-slate-800 space-x-4">
+        <h1 class="text-xl font-bold tracking-tight">Compliance Dashboard</h1>
+        <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-700 text-xs font-semibold border border-amber-200 flex items-center">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-ping"></span> Awaiting Database
+        </span>
+      </div>
+    </header>
+
+    <div class="p-8 flex-1 max-w-7xl mx-auto w-full space-y-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-start mb-4"><div class="h-4 w-20 bg-slate-100 rounded animate-pulse"></div><div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4 text-blue-600"></i></div></div>
+          <div class="h-8 w-24 bg-slate-200 rounded animate-pulse mb-2"></div><div class="h-3 w-32 bg-slate-100 rounded animate-pulse"></div>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-start mb-4"><div class="h-4 w-24 bg-slate-100 rounded animate-pulse"></div><div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i></div></div>
+          <div class="h-8 w-16 bg-slate-200 rounded animate-pulse mb-2"></div><div class="h-3 w-28 bg-slate-100 rounded animate-pulse"></div>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-start mb-4"><div class="h-4 w-24 bg-slate-100 rounded animate-pulse"></div><div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center"><i data-lucide="x-octagon" class="w-4 h-4 text-red-600"></i></div></div>
+          <div class="h-8 w-16 bg-slate-200 rounded animate-pulse mb-2"></div><div class="h-3 w-32 bg-slate-100 rounded animate-pulse"></div>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-start mb-4"><div class="h-4 w-16 bg-slate-100 rounded animate-pulse"></div><div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4 text-amber-600"></i></div></div>
+          <div class="h-8 w-20 bg-slate-200 rounded animate-pulse mb-2"></div><div class="h-3 w-24 bg-slate-100 rounded animate-pulse"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <div class="xl:col-span-1 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center space-x-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-blue-600"></i><h2 class="text-base font-semibold text-slate-800">OCR Scan Engine</h2>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <a href="scan-label.html" class="flex-1 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 flex flex-col items-center justify-center p-8 text-center hover:bg-blue-50 hover:border-blue-400 transition-all cursor-pointer group">
+              <div class="w-14 h-14 bg-white shadow-sm text-blue-600 rounded-2xl flex items-center justify-center mb-4 border border-slate-200 group-hover:-translate-y-1 transition-transform"><i data-lucide="scan" class="w-6 h-6"></i></div>
+              <p class="text-sm font-semibold text-slate-700 mb-1">Initialize Verification</p>
+              <p class="text-xs text-slate-500 mb-6 max-w-[200px]">Go to the OCR Engine to begin automated Rule 6 scanning.</p>
+              <div class="px-5 py-2.5 bg-blue-600 text-white text-xs font-semibold rounded-xl flex items-center space-x-2">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i><span>Open Scanner</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+            <h2 class="text-base font-semibold text-slate-800">Compliance Audit Logs</h2>
+            <div class="flex space-x-2"><div class="h-8 w-24 bg-slate-100 rounded-lg animate-pulse"></div><div class="h-8 w-8 bg-slate-100 rounded-lg animate-pulse"></div></div>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center p-12 text-center min-h-[350px]">
+            <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100"><i data-lucide="database-zap" class="w-8 h-8 text-slate-400"></i></div>
+            <h3 class="text-base font-semibold text-slate-700 mb-1">Awaiting Data Source</h3>
+            <p class="text-sm text-slate-500 max-w-sm mb-6">Connect your database to begin populating real-time compliance validations.</p>
+            <div class="bg-slate-900 rounded-xl p-4 text-left w-full max-w-md shadow-inner">
+              <div class="flex items-center space-x-2 mb-2 border-b border-slate-700 pb-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div><div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+              </div>
+              <pre class="text-xs font-mono text-blue-400"><code>{ "status": "listening", "endpoint": "/api/v1/logs" }</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+    
+    // FETCH USER DETAILS DYNAMICALLY (Simulated DB Connection)
+    document.addEventListener("DOMContentLoaded", function() {
+      const userData = JSON.parse(sessionStorage.getItem('userData'));
+      
+      if (userData) {
+        // Simulate a slight network delay before injecting real data
+        setTimeout(() => {
+          // Remove pulse animation and add style
+          const avatar = document.getElementById('profile-avatar');
+          avatar.classList.remove('animate-pulse', 'bg-slate-800', 'text-slate-400');
+          avatar.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+          avatar.innerText = userData.initials;
+
+          // Inject the specific logged-in user's details
+          document.getElementById('profile-text').innerHTML = `
+            <p class="text-xs font-medium text-slate-200 truncate">${userData.name}</p>
+            <p class="text-[10px] text-blue-400 truncate">ID: ${userData.id}</p>
+          `;
+          document.getElementById('profile-text').classList.remove('space-y-2');
+        }, 800);
+      }
+    });
+  </script>
+</body>
+</html>
