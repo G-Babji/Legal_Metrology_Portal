@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Scan Label | Legal Metrology Portal</title>
-  
+ <!-- Add jsPDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script> 
+  <!-- Security check -->
   <script>
     if (sessionStorage.getItem('isAuthenticated') !== 'true') window.location.replace('index.html');
     function logout() { sessionStorage.clear(); window.location.replace('index.html'); }
@@ -24,6 +26,7 @@
 </head>
 <body class="bg-slate-50 min-h-screen flex text-slate-800 flex-col md:flex-row antialiased">
 
+  <!-- Sidebar -->
   <aside class="w-full md:w-72 bg-slate-900 text-slate-300 flex flex-col z-20 shrink-0 min-h-screen border-r border-slate-800">
     <div class="h-20 flex items-center px-6 border-b border-slate-800 space-x-4">
       <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" class="h-10 w-auto filter brightness-0 invert opacity-90" />
@@ -46,6 +49,7 @@
       </a>
     </nav>
 
+    <!-- DYNAMIC USER PROFILE SECTION -->
     <div class="p-5 border-t border-slate-800 bg-slate-950/50">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-3">
@@ -62,6 +66,7 @@
     </div>
   </aside>
 
+  <!-- Main Workspace -->
   <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
     <header class="h-20 bg-white sticky top-0 z-10 flex items-center justify-between px-8 border-b border-slate-200">
       <div class="flex items-center text-slate-800 space-x-4">
@@ -73,6 +78,8 @@
     </header>
 
     <div class="p-8 flex-1 w-full max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+      
+      <!-- Input Area -->
       <div class="xl:col-span-5 flex flex-col space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
           <div class="p-5 border-b border-slate-100 bg-slate-50/50">
@@ -80,6 +87,7 @@
             <p class="text-xs text-slate-500 mt-1">Select an input method for label extraction</p>
           </div>
           <div class="p-5 flex-1">
+            
             <div class="flex p-1 bg-slate-100/80 rounded-lg mb-6 border border-slate-200/50">
               <button id="tab-upload" onclick="switchTab('upload')" class="flex-1 flex items-center justify-center space-x-2 py-2.5 text-xs font-semibold bg-white shadow-sm rounded-md text-blue-600 transition-all">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i><span>Upload File</span>
@@ -89,6 +97,7 @@
               </button>
             </div>
 
+            <!-- Tab 1: Upload File -->
             <div id="pane-upload" class="flex flex-col min-h-[350px]">
               <input type="file" id="actual-file-input" class="hidden" accept="image/jpeg, image/png, image/webp, application/pdf">
               <div onclick="document.getElementById('actual-file-input').click()" class="flex-1 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 flex flex-col items-center justify-center p-8 text-center hover:bg-blue-50 hover:border-blue-400 transition-all cursor-pointer">
@@ -102,6 +111,7 @@
               </div>
             </div>
 
+            <!-- Tab 2: Live Camera -->
             <div id="pane-camera" class="hidden flex flex-col min-h-[350px]">
               <div class="flex-1 bg-black rounded-xl flex flex-col items-center justify-center relative overflow-hidden shadow-inner border border-slate-800">
                 <video id="camera-feed" class="w-full h-full object-cover hidden" autoplay playsinline></video>
@@ -118,10 +128,12 @@
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
 
+      <!-- Right Column -->
       <div class="xl:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[500px]">
         <div class="flex-1 flex flex-col items-center justify-center p-12 text-center bg-slate-50/30">
           <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-6 border border-slate-200"><i data-lucide="scan-line" class="w-10 h-10 text-slate-300"></i></div>
@@ -132,9 +144,10 @@
     </div>
   </main>
 
+  <!-- SINGLE SCRIPT BLOCK -->
   <script>
     lucide.createIcons();
-
+    
     // DYNAMIC USER PROFILE
     document.addEventListener("DOMContentLoaded", function() {
       const userData = JSON.parse(sessionStorage.getItem('userData'));
@@ -152,41 +165,184 @@
         }, 800);
       }
     });
+
+    // FUNCTION TO SEND IMAGE TO BACKEND & POPULATE UI
+    async function sendToBackend(fileOrBlob) {
+        const formData = new FormData();
+        formData.append('file', fileOrBlob, 'label.jpg');
+
+        // Target the right-column UI elements
+        const rightPanel = document.querySelector('.xl\\:col-span-7');
+        
+        // Show loading state in the UI
+        rightPanel.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white min-h-[500px]">
+            <i data-lucide="loader" class="w-12 h-12 text-blue-600 animate-spin mb-4"></i>
+            <h3 class="text-lg font-semibold text-slate-700">Analyzing Label...</h3>
+            <p class="text-sm text-slate-500">Running Rule 6 Extraction Pipeline</p>
+          </div>
+        `;
+        lucide.createIcons();
+        
+        try {
+            const response = await fetch('http://localhost:8000/api/scan-label', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            const extracted = data.extracted_data;
+            
+            // Determine colors based on compliance
+            const statusColor = data.is_compliant ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-red-100 text-red-700 border-red-200';
+            const statusIcon = data.is_compliant ? 'check-circle' : 'x-octagon';
+            
+            // Helper function to colorize missing fields
+            const formatField = (val) => val === 'Missing' ? `<span class="text-red-500 font-bold">MISSING</span>` : `<span class="text-slate-800 font-semibold">${val}</span>`;
+
+            // Inject the Compliance Report into the UI
+            rightPanel.innerHTML = `
+              <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div>
+                  <h2 class="text-base font-semibold text-slate-800">Rule 6 Audit Scorecard</h2>
+                  <p class="text-xs text-slate-500 mt-1">Real-time NLP validation of mandatory declarations</p>
+                </div>
+                <span class="px-3 py-1.5 rounded-lg ${statusColor} border text-xs font-bold uppercase tracking-wider flex items-center space-x-2">
+                  <i data-lucide="${statusIcon}" class="w-3.5 h-3.5"></i>
+                  <span>${data.compliance_status}</span>
+                </span>
+              </div>
+
+              <div class="flex-1 p-8 bg-white">
+                <div class="w-full space-y-5">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-2 mb-4">Extracted Declarations</p>
+                  
+                  <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                    <span class="text-sm font-medium text-slate-500 flex items-center"><i data-lucide="tag" class="w-4 h-4 mr-2 text-blue-500"></i> Generic Name</span>
+                    <span class="text-sm text-slate-400 italic">${extracted.generic_name}</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                    <span class="text-sm font-medium text-slate-500 flex items-center"><i data-lucide="scale" class="w-4 h-4 mr-2 text-blue-500"></i> Net Quantity</span>
+                    <span class="text-sm">${formatField(extracted.net_quantity)}</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                    <span class="text-sm font-medium text-slate-500 flex items-center"><i data-lucide="indian-rupee" class="w-4 h-4 mr-2 text-blue-500"></i> MRP (Incl. Taxes)</span>
+                    <span class="text-sm">${formatField(extracted.mrp)}</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                    <span class="text-sm font-medium text-slate-500 flex items-center"><i data-lucide="calendar" class="w-4 h-4 mr-2 text-blue-500"></i> Mfg. Month/Year</span>
+                    <span class="text-sm">${formatField(extracted.mfg_date)}</span>
+                  </div>
+                  
+                  <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                    <span class="text-sm font-medium text-slate-500 flex items-center"><i data-lucide="phone-call" class="w-4 h-4 mr-2 text-blue-500"></i> Consumer Care</span>
+                    <span class="text-sm">${formatField(extracted.consumer_care)}</span>
+                  </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-slate-900 rounded-xl">
+                    <p class="text-[10px] text-slate-400 mb-2 uppercase font-semibold tracking-wider">Raw OCR Engine Output:</p>
+                    <p class="text-xs text-green-400 font-mono leading-relaxed line-clamp-3">${extracted.raw_text}</p>
+                </div>
+              </div>
+
+              <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center">
+                <div class="text-xs font-mono text-slate-400">
+                  Engine: EasyOCR | Target: Rule 6
+                </div>
+                <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center space-x-2 transition-colors shadow-sm">
+                  <i data-lucide="file-warning" class="w-4 h-4"></i>
+                  <span>Generate Notice PDF</span>
+                </button>
+              </div>
+            `;
+            lucide.createIcons();
+            
+        } catch (error) {
+            console.error("API Error:", error);
+            rightPanel.innerHTML = `
+              <div class="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white min-h-[500px]">
+                <i data-lucide="server-crash" class="w-12 h-12 text-red-500 mb-4"></i>
+                <h3 class="text-lg font-bold text-slate-800">Connection Failed</h3>
+                <p class="text-sm text-slate-500 mt-2">Could not reach the Python backend. Make sure main.py is running on port 8000.</p>
+              </div>
+            `;
+            lucide.createIcons();
+        }
+    }
     
-    // FILE UPLOAD
+    // FILE UPLOAD LOGIC
     const fileInput = document.getElementById('actual-file-input');
     const fileNameDisplay = document.getElementById('file-name-display');
     fileInput.addEventListener('change', function(event) {
       if (this.files && this.files.length > 0) {
-        fileNameDisplay.textContent = `Selected: ${this.files[0].name}`;
+        const file = this.files[0];
+        fileNameDisplay.textContent = `Selected: ${file.name}`;
         fileNameDisplay.classList.remove('hidden');
+        
+        // Send the uploaded file to the backend
+        sendToBackend(file);
       }
     });
 
-    // CAMERA
-    let videoStream = null; const videoElement = document.getElementById('camera-feed'); const canvasElement = document.getElementById('camera-canvas');
+    // CAMERA LOGIC
+    let videoStream = null; 
+    const videoElement = document.getElementById('camera-feed'); 
+    const canvasElement = document.getElementById('camera-canvas');
+    
     document.getElementById('start-camera-btn').addEventListener('click', async () => {
       try {
         videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
         videoElement.srcObject = videoStream;
         document.getElementById('camera-placeholder').classList.add('hidden');
-        videoElement.classList.remove('hidden'); document.getElementById('camera-overlay').classList.remove('hidden'); document.getElementById('camera-overlay').classList.add('flex');
+        videoElement.classList.remove('hidden'); 
+        document.getElementById('camera-overlay').classList.remove('hidden'); 
+        document.getElementById('camera-overlay').classList.add('flex');
       } catch (e) { alert("Camera error. Ensure permissions are granted."); }
     });
+    
     document.getElementById('capture-btn').addEventListener('click', () => {
       if (!videoStream) return;
-      canvasElement.width = videoElement.videoWidth; canvasElement.height = videoElement.videoHeight;
+      
+      canvasElement.width = videoElement.videoWidth; 
+      canvasElement.height = videoElement.videoHeight;
       canvasElement.getContext('2d').drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
-      videoElement.pause(); videoStream.getTracks().forEach(track => track.stop()); videoStream = null;
-      document.getElementById('camera-overlay').classList.add('hidden'); alert("Image Captured!");
+      
+      videoElement.pause(); 
+      videoStream.getTracks().forEach(track => track.stop()); 
+      videoStream = null;
+      document.getElementById('camera-overlay').classList.add('hidden'); 
+      
+      // Convert canvas to blob and send to backend
+      canvasElement.toBlob((blob) => {
+          sendToBackend(blob);
+      }, 'image/jpeg');
     });
 
     // TABS
     function switchTab(tabId) {
       ['upload', 'camera'].forEach(tab => {
-        const btn = document.getElementById(`tab-${tab}`), pane = document.getElementById(`pane-${tab}`);
-        if (tab === tabId) { pane.classList.remove('hidden'); pane.classList.add('flex'); btn.className = 'flex-1 flex items-center justify-center space-x-2 py-2.5 text-xs font-semibold bg-white shadow-sm rounded-md text-blue-600 transition-all'; } 
-        else { pane.classList.add('hidden'); pane.classList.remove('flex'); btn.className = 'flex-1 flex items-center justify-center space-x-2 py-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-all rounded-md'; if (tab === 'camera' && videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; videoElement.classList.add('hidden'); document.getElementById('camera-overlay').classList.add('hidden'); document.getElementById('camera-placeholder').classList.remove('hidden'); } }
+        const btn = document.getElementById(`tab-${tab}`);
+        const pane = document.getElementById(`pane-${tab}`);
+        if (tab === tabId) { 
+            pane.classList.remove('hidden'); 
+            pane.classList.add('flex'); 
+            btn.className = 'flex-1 flex items-center justify-center space-x-2 py-2.5 text-xs font-semibold bg-white shadow-sm rounded-md text-blue-600 transition-all'; 
+        } else { 
+            pane.classList.add('hidden'); 
+            pane.classList.remove('flex'); 
+            btn.className = 'flex-1 flex items-center justify-center space-x-2 py-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-all rounded-md'; 
+            if (tab === 'camera' && videoStream) { 
+                videoStream.getTracks().forEach(t => t.stop()); 
+                videoStream = null; 
+                videoElement.classList.add('hidden'); 
+                document.getElementById('camera-overlay').classList.add('hidden'); 
+                document.getElementById('camera-placeholder').classList.remove('hidden'); 
+            } 
+        }
       });
     }
   </script>
